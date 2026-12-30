@@ -103,6 +103,13 @@ public class WatcherWidgetE2ETest {
         assertNotNull(view.findViewById(R.id.widgetPreview));
         assertNotNull(view.findViewById(R.id.widgetUndo));
 
+        RemoteViews quick = WidgetRenderer.renderQuick(context);
+        View quickView = quick.apply(context, new FrameLayout(context));
+        assertNotNull(quickView.findViewById(R.id.widgetQuickStatusTitle));
+        assertNotNull(quickView.findViewById(R.id.widgetQuickOrganize));
+        assertNotNull(quickView.findViewById(R.id.widgetQuickPreview));
+        assertNotNull(quickView.findViewById(R.id.widgetQuickUndo));
+
         File loose = write(root, "notes.txt", "widget notes");
         context.sendBroadcast(new Intent(context, OrganizerWidgetProvider.class)
                 .setAction(OrganizerWidgetProvider.ACTION_ORGANIZE));

@@ -16,6 +16,10 @@ public class OrganizerWidgetProvider extends AppWidgetProvider {
     static final String ACTION_UNDO = "com.dan.downloadsorganizer.action.WIDGET_UNDO";
     static final String ACTION_NOOP = "com.dan.downloadsorganizer.action.WIDGET_NOOP";
 
+    protected RemoteViews render(Context context) {
+        return WidgetRenderer.render(context);
+    }
+
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         updateWidgets(context, appWidgetManager, appWidgetIds);
@@ -70,19 +74,29 @@ public class OrganizerWidgetProvider extends AppWidgetProvider {
     public static void updateAll(Context context) {
         Context app = context.getApplicationContext();
         AppWidgetManager manager = AppWidgetManager.getInstance(app);
-        ComponentName component = new ComponentName(app, OrganizerWidgetProvider.class);
+        updateProvider(app, manager, OrganizerWidgetProvider.class);
+        updateProvider(app, manager, OrganizerQuickWidgetProvider.class);
+    }
+
+    private static void updateProvider(Context context, AppWidgetManager manager,
+                                       Class<?> providerClass) {
+        ComponentName component = new ComponentName(context, providerClass);
         int[] ids = manager.getAppWidgetIds(component);
         if (ids == null || ids.length == 0) {
             return;
         }
-        updateWidgets(app, manager, ids);
+        RemoteViews views = providerClass == OrganizerQuickWidgetProvider.class
+                ? WidgetRenderer.renderQuick(context) : WidgetRenderer.render(context);
+        for (int id : ids) {
+            manager.updateAppWidget(id, views);
+        }
     }
 
-    private static void updateWidgets(Context context, AppWidgetManager manager, int[] ids) {
+    private void updateWidgets(Context context, AppWidgetManager manager, int[] ids) {
         if (ids == null || ids.length == 0) {
             return;
         }
-        RemoteViews views = WidgetRenderer.render(context);
+        RemoteViews views = render(context);
         for (int id : ids) {
             manager.updateAppWidget(id, views);
         }

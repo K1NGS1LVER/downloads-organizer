@@ -104,6 +104,9 @@
     <!-- Widget -->
     <string name="widget_description">Organize Downloads without opening the app</string>
     <string name="widget_title">Organizer</string>
+    <string name="widget_quick_label">Organizer Quick</string>
+    <string name="widget_quick_description">Compact one-row Organizer controls</string>
+    <string name="widget_badge_ai">AI</string>
     <string name="widget_status_default_detail">Tap Organize to sort Downloads.</string>
     <string name="widget_permission_detail">Tap to grant files access.</string>
     <string name="widget_organize">Organize</string>

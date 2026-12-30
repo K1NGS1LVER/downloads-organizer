@@ -6,7 +6,7 @@
 
 Android app that keeps `/sdcard/Download` clean by sorting loose files into category folders under `Download/Things/`.
 
-Organizer ports the deterministic rules from the `organize.sh` shell script and adds an on-device useful-file classifier, a swipe reviewer, a hidden 7-day trash, an always-on download watcher, a home-screen widget, and a Catppuccin Mocha interface.
+Organizer ports the deterministic rules from the `organize.sh` shell script and adds an on-device useful-file classifier, a swipe reviewer, a hidden 7-day trash, an always-on download watcher, home-screen widgets, and a Catppuccin Mocha interface.
 The app is plain Android framework views with no AppCompat, Material, RecyclerView, network access, or cloud backend.
 
 <p align="center">
@@ -16,7 +16,14 @@ The app is plain Android framework views with no AppCompat, Material, RecyclerVi
 <p align="center">
   <img src="docs/review.png" alt="Useful review card deck" width="230">
   <img src="docs/trash.png" alt="Recently deleted restore list" width="230">
-  <img src="docs/widget.png" alt="Organizer home-screen widget" width="300">
+</p>
+
+<p align="center">
+  <img src="docs/widget.png" alt="Organizer 4x2 widget" width="420">
+</p>
+
+<p align="center">
+  <img src="docs/widget_quick.png" alt="Organizer Quick 4x1 widget" width="420">
 </p>
 
 ## Features
@@ -28,7 +35,7 @@ The app is plain Android framework views with no AppCompat, Material, RecyclerVi
 - **Useful review**: swipe right to keep, left to delete, up to protect, with matching Delete, Protect, and Keep buttons.
 - **Hidden trash**: deleted files go to `/sdcard/Download/.OrganizerTrash`, can be restored to their original path, and auto-delete after 7 days.
 - **Always-on watcher**: an opt-in foreground service auto-sorts new downloads after they settle for about 5 seconds and restarts after boot.
-- **Home-screen widget**: a 4x2 Mocha widget with Organize, Preview, and Undo buttons that run without opening the app.
+- **Home-screen widgets**: a 4x2 Mocha card widget and a compact 4x1 Quick widget with Organize, Preview, and Undo controls that run without opening the app.
 - **Syncthing handoff**: a Syncthing row opens the installed Syncthing-Fork app, or shows a clear message when it is absent.
 - **Safe moves**: movers never overwrite existing files, and name collisions get a timestamp suffix.
 - **Partial download protection**: in-progress files, hidden files, system junk, and subdirectories are left alone.
@@ -133,13 +140,18 @@ The watcher is off until enabled from the app row.
 
 ### Home-screen widget
 
-The 4x2 widget shows the persisted status title and detail plus Organize, Preview, and Undo buttons styled in Catppuccin Mocha.
+Two widgets share the same runtime and persisted status:
+
+- **Organizer (4x2)** is a gradient card with an AI badge, status title and detail, a primary gradient Organize button, and icon controls for Preview and Undo.
+- **Organizer Quick (4x1)** is a compact single-row card with a gradient icon tile, status, Organize button, and Preview and Undo icon controls.
+
+Both are styled in Catppuccin Mocha with rounded glass-like gradients and vector icons.
 
 - When storage access exists, buttons use explicit immutable broadcast `PendingIntent`s and run in-process without opening the app.
 - When access is missing, buttons open the app's permission gate.
-- Undo appears disabled when no undo data exists.
+- Undo appears dimmed when no undo data exists.
 - Tapping the status area opens the app.
-- The widget updates after app, widget, and watcher runs, boot, permission changes, and watcher toggles.
+- Widgets update after app, widget, and watcher runs, boot, permission changes, and watcher toggles.
 
 ### Syncthing
 
@@ -187,7 +199,7 @@ The gate opens the system All files access screen for this app.
 5. Open **Review Useful** to decide files with swipes or the Delete, Protect, and Keep buttons.
 6. Open **Recently deleted** to restore a file within 7 days.
 7. Flip **Always-on watcher** on to auto-sort new downloads.
-8. Add the **Organizer** widget from the home-screen widget picker.
+8. Add the **Organizer** or **Organizer Quick** widget from the home-screen widget picker.
 9. Tap **Syncthing** to open Syncthing-Fork.
 
 ## Testing
@@ -255,7 +267,8 @@ downloads-organizer/
 │   ├── screenshot.png                 # Dashboard screenshot
 │   ├── review.png                     # Review deck screenshot
 │   ├── trash.png                      # Trash screenshot
-│   ├── widget.png                     # Widget render
+│   ├── widget.png                     # 4x2 widget render
+│   ├── widget_quick.png               # 4x1 Quick widget render
 │   └── superpowers/specs/             # Approved expansion design spec
 ├── tools/
 │   ├── collect_training_data.sh       # Pull phone Things filenames
