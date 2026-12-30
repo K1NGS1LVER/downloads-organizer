@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Organizer</string>
+    <string name="screen_eyebrow">ORGANIZER</string>
+    <string name="screen_title">Downloads Organizer</string>
+    <string name="screen_subtitle">Sort downloads into Things/</string>
+    <string name="organize_button">Organize Downloads</string>
+    <string name="grant_button">Grant Files Access</string>
+    <string name="preview_button">Preview</string>
+    <string name="undo_button">Undo</string>
+    <string name="status_ready_title">Ready to organize</string>
+    <string name="status_ready_detail">Loose files in Download will be sorted into Things.</string>
+    <string name="status_permission_title">Files access needed</string>
+    <string name="status_permission_detail">Grant access so the app can organize your Downloads folder.</string>
+    <string name="status_working_title">Organizing…</string>
+    <string name="status_working_detail">Sorting files into Things/.</string>
+    <string name="status_previewing_title">Checking Downloads…</string>
+    <string name="status_previewing_detail">Seeing what would move. Nothing is changed.</string>
+    <string name="status_restoring_title">Restoring…</string>
+    <string name="status_restoring_detail">Moving files back to Download.</string>
+    <string name="status_nothing_title">Nothing to organize</string>
+    <string name="status_nothing_detail">Download has no loose files to sort.</string>
+    <string name="status_error_organize">Could not organize</string>
+    <string name="status_error_restore">Could not restore files</string>
+    <plurals name="status_preview_title">
+        <item quantity="one">Preview: %d file would move</item>
+        <item quantity="other">Preview: %d files would move</item>
+    </plurals>
+    <plurals name="status_organized_title">
+        <item quantity="one">Organized %d file</item>
+        <item quantity="other">Organized %d files</item>
+    </plurals>
+    <plurals name="status_restored_title">
+        <item quantity="one">Restored %d file</item>
+        <item quantity="other">Restored %d files</item>
+    </plurals>
+    <string name="footer_text">Preview shows what would move. Undo restores the last run. Partial downloads and hidden files are skipped.</string>
+</resources>
