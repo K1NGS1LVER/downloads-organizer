@@ -125,7 +125,7 @@ CI runs `testDebugUnitTest`, `lintDebug`, and `assembleDebug` on every push to `
 ## Project structure
 
 ```text
-organizer-app/
+downloads-organizer/
 ├── .github/workflows/android-ci.yml   # Unit tests, lint, and debug build
 ├── app/
 │   ├── build.gradle                   # App module, SDK levels, dependencies
