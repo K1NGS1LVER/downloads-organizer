@@ -35,7 +35,7 @@ The app is plain Android framework views with no AppCompat, Material, RecyclerVi
 - **Useful review**: swipe right to keep, left to delete, up to protect, with matching Delete, Protect, and Keep buttons.
 - **Hidden trash**: deleted files go to `/sdcard/Download/.OrganizerTrash`, can be restored to their original path, and auto-delete after 7 days.
 - **Always-on watcher**: an opt-in foreground service auto-sorts new downloads after they settle for about 5 seconds and restarts after boot.
-- **Home-screen widgets**: a 4x2 Mocha card widget and a compact 4x1 Quick widget with Organize, Preview, and Undo controls that run without opening the app.
+- **Home-screen widgets**: an eye-catching 4x2 Orbit widget and a compact rounded-squircle 4x1 Quick widget with Organize, Preview, and Undo controls that run without opening the app.
 - **Syncthing handoff**: a Syncthing row opens the installed Syncthing-Fork app, or shows a clear message when it is absent.
 - **Safe moves**: movers never overwrite existing files, and name collisions get a timestamp suffix.
 - **Partial download protection**: in-progress files, hidden files, system junk, and subdirectories are left alone.
@@ -142,10 +142,10 @@ The watcher is off until enabled from the app row.
 
 Two widgets share the same runtime and persisted status:
 
-- **Organizer (4x2)** is a gradient card with an AI badge, status title and detail, a primary gradient Organize button, and icon controls for Preview and Undo.
-- **Organizer Quick (4x1)** is a compact single-row card with a gradient icon tile, status, Organize button, and Preview and Undo icon controls.
+- **Organizer (4x2)** uses an Orbit silhouette: a large gradient planet is the Organize button, a tilted gradient ring passes behind it, and an asymmetric glass bubble holds the AI badge, status, Preview and Undo moons. Transparent areas show the wallpaper instead of a rectangular card.
+- **Organizer Quick (4x1)** is a compact rounded-squircle card with a gradient icon tile, status, Organize button, and Preview and Undo controls.
 
-Both are styled in Catppuccin Mocha with rounded glass-like gradients and vector icons.
+Both are styled in Catppuccin Mocha with vector shapes and glass-like gradients.
 
 - When storage access exists, buttons use explicit immutable broadcast `PendingIntent`s and run in-process without opening the app.
 - When access is missing, buttons open the app's permission gate.

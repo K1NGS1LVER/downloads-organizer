@@ -99,7 +99,8 @@ public class WatcherWidgetE2ETest {
         TextView detail = view.findViewById(R.id.widgetStatusDetail);
         assertNotNull(title);
         assertEquals(context.getString(R.string.status_ready_title), title.getText().toString());
-        assertNotNull(view.findViewById(R.id.widgetOrganize));
+        assertNotNull(view.findViewById(R.id.widgetOrbitOrganize));
+        assertNotNull(view.findViewById(R.id.widgetOrbitBubble));
         assertNotNull(view.findViewById(R.id.widgetPreview));
         assertNotNull(view.findViewById(R.id.widgetUndo));
 
