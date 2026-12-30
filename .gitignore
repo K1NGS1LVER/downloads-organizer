@@ -38,3 +38,6 @@ signing.properties
 *.log
 .DS_Store
 Thumbs.db
+
+# Local classifier training data
+tools/data/
