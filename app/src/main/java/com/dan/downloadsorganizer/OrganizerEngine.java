@@ -151,6 +151,12 @@ public final class OrganizerEngine {
     }
 
     public static Result organize(File downloadsDir, boolean dryRun) {
+        return organize(downloadsDir, dryRun, UsefulClassifier.disabled());
+    }
+
+    public static Result organize(File downloadsDir, boolean dryRun, UsefulClassifier classifier) {
+        UsefulClassifier effectiveClassifier =
+                classifier != null ? classifier : UsefulClassifier.disabled();
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (String category : CATEGORY_ORDER) {
             counts.put(category, 0);
@@ -202,6 +208,12 @@ public final class OrganizerEngine {
 
             String category = classifyLower(lower);
             File destDir = new File(thingsDir, FOLDER_BY_CATEGORY.get(category));
+            if (CAT_USEFUL.equals(category) && effectiveClassifier.isEnabled()) {
+                UsefulClassifier.Prediction prediction = effectiveClassifier.classify(filename, file.length());
+                if (prediction.label != null) {
+                    destDir = new File(destDir, prediction.label);
+                }
+            }
             File dest = uniqueDestination(destDir, filename);
 
             if (dryRun) {
@@ -307,6 +319,10 @@ public final class OrganizerEngine {
             return "";
         }
         return lower.substring(dot + 1);
+    }
+
+    public static boolean isIgnoredFile(String filename) {
+        return filename != null && isIgnored(filename.toLowerCase(Locale.ROOT));
     }
 
     private static boolean isIgnored(String lower) {

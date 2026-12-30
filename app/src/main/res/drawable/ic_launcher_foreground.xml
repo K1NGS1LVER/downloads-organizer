@@ -7,11 +7,11 @@
     <path
         android:fillColor="#00000000"
         android:pathData="M54,28 L54,68 M38,54 L54,70 L70,54"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="@color/crust"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="8" />
     <path
-        android:fillColor="#FFFFFF"
+        android:fillColor="@color/crust"
         android:pathData="M34,80 L74,80 L74,86 L34,86 Z" />
 </vector>

@@ -1,11 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0F1115</color>
-    <color name="surface">#191E27</color>
-    <color name="surface_border">#2A3240</color>
-    <color name="accent">#22C55E</color>
-    <color name="text_primary">#F8FAFC</color>
-    <color name="text_secondary">#A8B3C2</color>
-    <color name="text_muted">#7C8899</color>
+    <!-- Catppuccin Mocha -->
+    <color name="rosewater">#F5E0DC</color>
+    <color name="flamingo">#F2CDCD</color>
+    <color name="pink">#F5C2E7</color>
+    <color name="mauve">#CBA6F7</color>
+    <color name="red">#F38BA8</color>
+    <color name="maroon">#EBA0AC</color>
+    <color name="peach">#FAB387</color>
+    <color name="yellow">#F9E2AF</color>
+    <color name="green">#A6E3A1</color>
+    <color name="teal">#94E2D5</color>
+    <color name="sky">#89DCEB</color>
+    <color name="sapphire">#74C7EC</color>
+    <color name="blue">#89B4FA</color>
+    <color name="lavender">#B4BEFE</color>
+    <color name="text_primary">#CDD6F4</color>
+    <color name="subtext1">#BAC2DE</color>
+    <color name="subtext0">#A6ADC8</color>
+    <color name="overlay2">#9399B2</color>
+    <color name="overlay1">#7F849C</color>
+    <color name="overlay0">#6C7086</color>
+    <color name="surface2">#585B70</color>
+    <color name="surface1">#45475A</color>
+    <color name="surface0">#313244</color>
+    <color name="base">#1E1E2E</color>
+    <color name="mantle">#181825</color>
+    <color name="crust">#11111B</color>
+
     <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="ripple_light">#33FFFFFF</color>
+    <color name="ripple_dark">#33000000</color>
+    <color name="scrim">#99000000</color>
+
+    <!-- Legacy aliases kept for older drawables/tests -->
+    <color name="bg">@color/base</color>
+    <color name="surface">@color/surface0</color>
+    <color name="surface_border">@color/surface1</color>
+    <color name="accent">@color/mauve</color>
+    <color name="text_secondary">@color/subtext0</color>
+    <color name="text_muted">@color/overlay1</color>
 </resources>

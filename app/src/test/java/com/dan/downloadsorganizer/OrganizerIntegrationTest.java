@@ -214,6 +214,54 @@ public class OrganizerIntegrationTest {
     }
 
     @Test
+    public void classifierRoutesOnlyUsefulFallThroughAndPreviewMatches() throws Exception {
+        downloads = tmp.newFolder("aiDownload");
+        write(downloads, "app-release.apk", "apk");
+        write(downloads, "notes.txt", "notes");
+        write(downloads, "script.py", "code");
+        write(downloads, "mystery.xyz", "unknown");
+        write(downloads, "song.opus", "audio");
+
+        UsefulClassifier model = UsefulClassifierTestSupport.realModel();
+        OrganizerEngine.Result preview = OrganizerEngine.organize(downloads, true, model);
+        assertEquals(5, preview.moved);
+        assertTrue(new File(downloads, "Things").exists() == false);
+
+        Map<String, String> destinations = new LinkedHashMap<>();
+        for (OrganizerEngine.Move move : preview.moves) {
+            destinations.put(move.filename, new File(move.destPath).getParentFile().getName());
+        }
+        assertEquals("Installers", destinations.get("app-release.apk"));
+        assertEquals("Documents", destinations.get("notes.txt"));
+        assertEquals("Code", destinations.get("script.py"));
+        assertEquals("Useful", destinations.get("mystery.xyz"));
+        assertEquals("Audio staging ", destinations.get("song.opus"));
+
+        OrganizerEngine.Result result = OrganizerEngine.organize(downloads, false, model);
+        assertEquals(5, result.moved);
+        assertTrue(new File(downloads, "Things/Useful/Installers/app-release.apk").isFile());
+        assertTrue(new File(downloads, "Things/Useful/Documents/notes.txt").isFile());
+        assertTrue(new File(downloads, "Things/Useful/Code/script.py").isFile());
+        assertTrue(new File(downloads, "Things/Useful/mystery.xyz").isFile());
+        assertTrue(new File(downloads, "Things/Audio staging /song.opus").isFile());
+
+        OrganizerEngine.UndoResult undo = OrganizerEngine.undo(result.moves);
+        assertEquals(5, undo.restored);
+        assertTrue(new File(downloads, "app-release.apk").isFile());
+        assertTrue(new File(downloads, "notes.txt").isFile());
+    }
+
+    @Test
+    public void lowConfidenceClassifierKeepsFileAtUsefulRoot() throws Exception {
+        downloads = tmp.newFolder("aiLow");
+        write(downloads, "mystery.xyz", "unknown");
+        UsefulClassifier disabled = UsefulClassifier.disabled();
+        OrganizerEngine.Result result = OrganizerEngine.organize(downloads, false, disabled);
+        assertEquals(1, result.moved);
+        assertTrue(new File(downloads, "Things/Useful/mystery.xyz").isFile());
+    }
+
+    @Test
     public void missingDirectoryReportsErrorInsteadOfCrashing() throws Exception {
         File missing = new File(tmp.getRoot(), "does-not-exist");
         OrganizerEngine.Result result = OrganizerEngine.organize(missing, false);

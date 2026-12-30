@@ -2,12 +2,13 @@
 <resources>
     <string name="app_name">Organizer</string>
     <string name="screen_eyebrow">ORGANIZER</string>
-    <string name="screen_title">Downloads Organizer</string>
-    <string name="screen_subtitle">Sort downloads into Things/</string>
+    <string name="screen_title">Organizer</string>
+    <string name="screen_subtitle">Downloads, sorted.</string>
     <string name="organize_button">Organize Downloads</string>
     <string name="grant_button">Grant Files Access</string>
     <string name="preview_button">Preview</string>
     <string name="undo_button">Undo</string>
+
     <string name="status_ready_title">Ready to organize</string>
     <string name="status_ready_detail">Loose files in Download will be sorted into Things.</string>
     <string name="status_permission_title">Files access needed</string>
@@ -22,6 +23,9 @@
     <string name="status_nothing_detail">Download has no loose files to sort.</string>
     <string name="status_error_organize">Could not organize</string>
     <string name="status_error_restore">Could not restore files</string>
+    <string name="status_error_generic">Unexpected error</string>
+    <string name="status_detail_counts">Processed %1$d - Moved %2$d - Skipped %3$d</string>
+    <string name="status_detail_restore">Restored %1$d - Failed %2$d</string>
     <plurals name="status_preview_title">
         <item quantity="one">Preview: %d file would move</item>
         <item quantity="other">Preview: %d files would move</item>
@@ -34,5 +38,75 @@
         <item quantity="one">Restored %d file</item>
         <item quantity="other">Restored %d files</item>
     </plurals>
-    <string name="footer_text">Preview shows what would move. Undo restores the last run. Partial downloads and hidden files are skipped.</string>
+    <string name="nothing_to_undo">Nothing to undo</string>
+    <string name="footer_text">Preview changes nothing. Partial downloads and hidden files are skipped.</string>
+
+    <!-- Main grouped rows -->
+    <string name="review_title">Review Useful</string>
+    <string name="review_subtitle">Swipe to keep, delete, or protect</string>
+    <string name="watcher_title">Always-on watcher</string>
+    <string name="watcher_subtitle_off">Auto-sort new downloads after they settle</string>
+    <string name="watcher_subtitle_on">On - new downloads sort automatically</string>
+    <string name="watcher_subtitle_no_notifications">On - allow notifications to see status</string>
+    <string name="watcher_toggle_permission">Grant files access first</string>
+    <string name="sync_title">Syncthing</string>
+    <string name="sync_subtitle">Open Syncthing-Fork to manage sync</string>
+    <string name="sync_missing">Syncthing-Fork is not installed</string>
+    <string name="trash_title">Recently deleted</string>
+    <string name="trash_subtitle">Restore within 7 days</string>
+
+    <!-- Swipe reviewer -->
+    <string name="review_screen_title">Useful review</string>
+    <string name="review_hint">Swipe right to keep, left to delete, up to protect.</string>
+    <string name="review_loading">Checking Useful…</string>
+    <string name="review_empty_title">All caught up</string>
+    <string name="review_empty_detail">No useful files need review.</string>
+    <string name="review_btn_delete">Delete</string>
+    <string name="review_btn_protect">Protect</string>
+    <string name="review_btn_keep">Keep</string>
+    <string name="review_deleted_message">Moved to trash</string>
+    <string name="review_restored_message">Restored</string>
+    <string name="review_action_failed">Could not move file</string>
+    <string name="review_undo">Undo</string>
+    <string name="back">Back</string>
+    <string name="review_card_badge">USEFUL</string>
+    <string name="review_card_ai">AI: %1$s</string>
+    <string name="review_card_delete">DELETE</string>
+    <string name="review_card_keep">KEEP</string>
+    <string name="review_card_protect">PROTECTED</string>
+    <string name="review_progress">%1$d to review</string>
+    <string name="review_card_path">Useful/%1$s</string>
+    <string name="count_zero">0</string>
+
+    <!-- Trash -->
+    <string name="trash_screen_title">Recently deleted</string>
+    <string name="trash_screen_hint">Restored to original folder. Auto-deletes after 7 days.</string>
+    <string name="trash_empty">Trash is empty</string>
+    <string name="trash_restore_button">Restore</string>
+    <string name="trash_restored">Restored to %1$s</string>
+    <string name="trash_restore_failed">Could not restore file</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">Deletes in %d day</item>
+        <item quantity="other">Deletes in %d days</item>
+    </plurals>
+
+    <!-- Watcher notification -->
+    <string name="watcher_channel_name">Download watcher</string>
+    <string name="watcher_channel_description">Keeps new downloads sorted</string>
+    <string name="watcher_notification_title">Watcher on</string>
+    <string name="watcher_notification_text">New downloads sort automatically</string>
+    <string name="watcher_notification_permission">Files access needed</string>
+    <string name="watcher_notification_working">Organizing new downloads</string>
+    <string name="watcher_action_open">Open</string>
+    <string name="watcher_action_organize">Organize now</string>
+    <string name="watcher_action_stop">Stop</string>
+
+    <!-- Widget -->
+    <string name="widget_description">Organize Downloads without opening the app</string>
+    <string name="widget_title">Organizer</string>
+    <string name="widget_status_default_detail">Tap Organize to sort Downloads.</string>
+    <string name="widget_permission_detail">Tap to grant files access.</string>
+    <string name="widget_organize">Organize</string>
+    <string name="widget_preview">Preview</string>
+    <string name="widget_undo">Undo</string>
 </resources>

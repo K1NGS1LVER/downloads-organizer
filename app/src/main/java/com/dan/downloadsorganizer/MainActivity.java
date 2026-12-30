@@ -3,37 +3,28 @@ package com.dan.downloadsorganizer;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.provider.Settings;
 import android.view.View;
-import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import java.io.File;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
+/** Dashboard for organizing, preview, undo, watcher, sync, review, and trash. */
 public class MainActivity extends Activity {
 
-    static final String PREFS = "organizer_prefs";
-    static final String KEY_LAST_MOVES = "last_moves";
+    static final String PREFS = OrganizerPrefs.PREFS;
+    static final String KEY_LAST_MOVES = OrganizerPrefs.KEY_LAST_MOVES;
     private static final int REQ_LEGACY_STORAGE = 41;
-
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-
-    private SharedPreferences prefs;
-    private File downloadsDir;
+    private static final int REQ_NOTIFICATIONS = 42;
 
     private TextView tvStatusTitle;
     private TextView tvStatusDetail;
@@ -42,18 +33,21 @@ public class MainActivity extends Activity {
     private Button btnOrganize;
     private Button btnPreview;
     private Button btnUndo;
+    private View rowReview;
+    private TextView tvReviewCount;
+    private Switch switchWatcher;
+    private TextView tvWatcherSubtitle;
+    private View rowSync;
+    private View rowTrash;
+    private TextView tvTrashCount;
 
     private boolean busy = false;
-    private boolean resultVisible = false;
-    private boolean showingPermissionGate = false;
+    private boolean updatingWatcher = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
-        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        downloadsDir = new File(Environment.getExternalStorageDirectory(), "Download");
 
         ScrollView root = findViewById(R.id.root);
         tvStatusTitle = findViewById(R.id.tvStatusTitle);
@@ -63,8 +57,15 @@ public class MainActivity extends Activity {
         btnOrganize = findViewById(R.id.btnOrganize);
         btnPreview = findViewById(R.id.btnPreview);
         btnUndo = findViewById(R.id.btnUndo);
+        rowReview = findViewById(R.id.rowReview);
+        tvReviewCount = findViewById(R.id.tvReviewCount);
+        switchWatcher = findViewById(R.id.switchWatcher);
+        tvWatcherSubtitle = findViewById(R.id.tvWatcherSubtitle);
+        rowSync = findViewById(R.id.rowSync);
+        rowTrash = findViewById(R.id.rowTrash);
+        tvTrashCount = findViewById(R.id.tvTrashCount);
 
-        applyWindowInsets(root);
+        Ui.applyInsets(root);
 
         btnOrganize.setOnClickListener(v -> onPrimaryClick());
         btnPreview.setOnClickListener(v -> {
@@ -77,7 +78,41 @@ public class MainActivity extends Activity {
                 startUndo();
             }
         });
+        rowReview.setOnClickListener(v -> {
+            if (requireStorageAccess()) {
+                startActivity(new Intent(this, ReviewActivity.class));
+            }
+        });
+        rowTrash.setOnClickListener(v -> {
+            if (requireStorageAccess()) {
+                startActivity(new Intent(this, TrashActivity.class));
+            }
+        });
+        rowSync.setOnClickListener(v -> {
+            if (!SyncLauncher.open(this)) {
+                Toast.makeText(this, R.string.sync_missing, Toast.LENGTH_SHORT).show();
+            }
+        });
+        switchWatcher.setOnCheckedChangeListener((button, checked) -> {
+            if (updatingWatcher) {
+                return;
+            }
+            if (checked) {
+                if (!OrganizerRuntime.hasStorageAccess(this)) {
+                    syncWatcherUi();
+                    requestStorageAccess();
+                    return;
+                }
+                DownloadWatcherService.start(this);
+                requestNotificationPermissionIfNeeded();
+            } else {
+                DownloadWatcherService.stop(this);
+            }
+            updateWatcherSubtitle();
+            OrganizerWidgetProvider.updateAll(this);
+        });
 
+        loadSavedStatus();
         refreshAccessState();
     }
 
@@ -85,48 +120,20 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshAccessState();
-    }
-
-    @Override
-    protected void onDestroy() {
-        executor.shutdownNow();
-        super.onDestroy();
-    }
-
-    private void applyWindowInsets(ScrollView root) {
-        final int baseLeft = root.getPaddingLeft();
-        final int baseTop = root.getPaddingTop();
-        final int baseRight = root.getPaddingRight();
-        final int baseBottom = root.getPaddingBottom();
-        root.setOnApplyWindowInsetsListener((v, insets) -> {
-            int left;
-            int top;
-            int right;
-            int bottom;
-            if (Build.VERSION.SDK_INT >= 30) {
-                Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                left = bars.left;
-                top = bars.top;
-                right = bars.right;
-                bottom = bars.bottom;
-            } else {
-                left = insets.getSystemWindowInsetLeft();
-                top = insets.getSystemWindowInsetTop();
-                right = insets.getSystemWindowInsetRight();
-                bottom = insets.getSystemWindowInsetBottom();
-            }
-            v.setPadding(baseLeft + left, baseTop + top, baseRight + right, baseBottom + bottom);
-            return insets;
-        });
-        root.requestApplyInsets();
+        syncWatcherUi();
+        refreshCounts();
     }
 
     private boolean hasStorageAccess() {
-        if (Build.VERSION.SDK_INT >= 30) {
-            return Environment.isExternalStorageManager();
+        return OrganizerRuntime.hasStorageAccess(this);
+    }
+
+    private boolean requireStorageAccess() {
+        if (hasStorageAccess()) {
+            return true;
         }
-        return checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                == PackageManager.PERMISSION_GRANTED;
+        requestStorageAccess();
+        return false;
     }
 
     private void requestStorageAccess() {
@@ -146,10 +153,25 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQ_NOTIFICATIONS);
+        }
+    }
+
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        refreshAccessState();
+        if (requestCode == REQ_LEGACY_STORAGE) {
+            refreshAccessState();
+        } else if (requestCode == REQ_NOTIFICATIONS) {
+            updateWatcherSubtitle();
+        }
     }
 
     private void refreshAccessState() {
@@ -157,15 +179,31 @@ public class MainActivity extends Activity {
             return;
         }
         if (!hasStorageAccess()) {
-            if (!showingPermissionGate) {
-                showingPermissionGate = true;
-                showPermissionGate();
-            }
-        } else if (showingPermissionGate) {
-            showingPermissionGate = false;
-            showIdle();
+            showPermissionGate();
         }
         applyControls();
+        OrganizerWidgetProvider.updateAll(this);
+    }
+
+    private void applyControls() {
+        boolean access = hasStorageAccess();
+        if (busy) {
+            Ui.setEnabledAlpha(btnOrganize, false);
+            Ui.setEnabledAlpha(btnPreview, false);
+            Ui.setEnabledAlpha(btnUndo, false);
+        } else if (!access) {
+            btnOrganize.setText(R.string.grant_button);
+            Ui.setEnabledAlpha(btnOrganize, true);
+            Ui.setEnabledAlpha(btnPreview, false);
+            Ui.setEnabledAlpha(btnUndo, false);
+        } else {
+            btnOrganize.setText(R.string.organize_button);
+            Ui.setEnabledAlpha(btnOrganize, true);
+            Ui.setEnabledAlpha(btnPreview, true);
+            Ui.setEnabledAlpha(btnUndo, !OrganizerPrefs.getLastMoves(this).isEmpty());
+        }
+        rowReview.setAlpha(access ? 1f : 0.55f);
+        rowTrash.setAlpha(access ? 1f : 0.55f);
     }
 
     private void onPrimaryClick() {
@@ -179,45 +217,19 @@ public class MainActivity extends Activity {
         startRun(false);
     }
 
-    private void applyControls() {
-        boolean access = hasStorageAccess();
-        if (busy) {
-            btnOrganize.setEnabled(false);
-            btnPreview.setEnabled(false);
-            btnUndo.setEnabled(false);
-        } else if (!access) {
-            btnOrganize.setText(R.string.grant_button);
-            btnOrganize.setEnabled(true);
-            btnPreview.setEnabled(false);
-            btnUndo.setEnabled(false);
+    private void loadSavedStatus() {
+        String title = OrganizerPrefs.getStatusTitle(this);
+        String detail = OrganizerPrefs.getStatusDetail(this);
+        if (title != null && !title.isEmpty()) {
+            tvStatusTitle.setText(title);
+            tvStatusDetail.setText(detail == null ? "" : detail);
         } else {
-            btnOrganize.setText(R.string.organize_button);
-            btnOrganize.setEnabled(true);
-            btnPreview.setEnabled(true);
-            btnUndo.setEnabled(!loadLastMoves().isEmpty());
+            tvStatusTitle.setText(R.string.status_ready_title);
+            tvStatusDetail.setText(R.string.status_ready_detail);
         }
-        setEnabledAlpha(btnOrganize);
-        setEnabledAlpha(btnPreview);
-        setEnabledAlpha(btnUndo);
-    }
-
-    private void setEnabledAlpha(Button button) {
-        button.setAlpha(button.isEnabled() ? 1f : 0.38f);
-    }
-
-    private List<OrganizerEngine.Move> loadLastMoves() {
-        return RunStore.parse(prefs.getString(KEY_LAST_MOVES, ""));
-    }
-
-    private void showIdle() {
-        resultVisible = false;
-        tvStatusTitle.setText(R.string.status_ready_title);
-        tvStatusDetail.setText(R.string.status_ready_detail);
-        hideResultsViews();
     }
 
     private void showPermissionGate() {
-        resultVisible = false;
         tvStatusTitle.setText(R.string.status_permission_title);
         tvStatusDetail.setText(R.string.status_permission_detail);
         hideResultsViews();
@@ -232,54 +244,43 @@ public class MainActivity extends Activity {
 
     private void startRun(boolean dryRun) {
         busy = true;
-        resultVisible = false;
-        tvStatusTitle.setText(dryRun ? R.string.status_previewing_title : R.string.status_working_title);
-        tvStatusDetail.setText(dryRun ? R.string.status_previewing_detail : R.string.status_working_detail);
+        tvStatusTitle.setText(dryRun ? R.string.status_previewing_title
+                : R.string.status_working_title);
+        tvStatusDetail.setText(dryRun ? R.string.status_previewing_detail
+                : R.string.status_working_detail);
         hideResultsViews();
         applyControls();
 
-        final File target = downloadsDir;
-        executor.execute(() -> {
-            OrganizerEngine.Result result = OrganizerEngine.organize(target, dryRun);
-            if (!dryRun && result.moved > 0) {
-                prefs.edit().putString(KEY_LAST_MOVES, RunStore.serialize(result.moves)).apply();
-            }
-            runOnUiThread(() -> {
-                busy = false;
-                showRunResult(result);
-                applyControls();
-            });
+        OrganizerRuntime.organize(this, dryRun, result -> {
+            busy = false;
+            showRunResult(result);
+            applyControls();
+            refreshCounts();
         });
     }
 
     private void showRunResult(OrganizerEngine.Result result) {
-        resultVisible = true;
-
-        if (result.moved == 0 && result.errors.isEmpty()) {
-            tvStatusTitle.setText(R.string.status_nothing_title);
-            tvStatusDetail.setText(R.string.status_nothing_detail);
-            hideResultsViews();
-            return;
+        String title = OrganizerPrefs.getStatusTitle(this);
+        String detail = OrganizerPrefs.getStatusDetail(this);
+        if (title != null && !title.isEmpty()) {
+            tvStatusTitle.setText(title);
+            tvStatusDetail.setText(detail == null ? "" : detail);
         }
 
         if (result.moved == 0) {
-            tvStatusTitle.setText(R.string.status_error_organize);
-        } else if (result.dryRun) {
-            tvStatusTitle.setText(getResources().getQuantityString(
-                    R.plurals.status_preview_title, result.moved, result.moved));
-        } else {
-            tvStatusTitle.setText(getResources().getQuantityString(
-                    R.plurals.status_organized_title, result.moved, result.moved));
+            hideResultsViews();
+            if (!result.errors.isEmpty()) {
+                tvDetails.setText(android.text.TextUtils.join("\n", result.errors));
+                tvDetails.setVisibility(View.VISIBLE);
+            }
+            return;
         }
-
-        tvStatusDetail.setText(String.format(
-                Locale.US, "Processed %d  •  Moved %d  •  Skipped %d",
-                result.processed, result.moved, result.skipped));
 
         StringBuilder categories = new StringBuilder();
         for (Map.Entry<String, Integer> entry : result.categoryCounts.entrySet()) {
             if (entry.getValue() > 0) {
-                categories.append(String.format(Locale.US, "%-18s %d", entry.getKey(), entry.getValue()));
+                categories.append(String.format(Locale.US, "%-18s %d",
+                        entry.getKey(), entry.getValue()));
                 categories.append('\n');
             }
         }
@@ -313,61 +314,79 @@ public class MainActivity extends Activity {
     }
 
     private void startUndo() {
-        final List<OrganizerEngine.Move> stored = loadLastMoves();
-        if (stored.isEmpty()) {
+        if (OrganizerPrefs.getLastMoves(this).isEmpty()) {
+            Toast.makeText(this, R.string.nothing_to_undo, Toast.LENGTH_SHORT).show();
             return;
         }
         busy = true;
-        resultVisible = false;
         tvStatusTitle.setText(R.string.status_restoring_title);
         tvStatusDetail.setText(R.string.status_restoring_detail);
         hideResultsViews();
         applyControls();
 
-        executor.execute(() -> {
-            OrganizerEngine.UndoResult undo = OrganizerEngine.undo(stored);
-            if (undo.remaining.isEmpty()) {
-                prefs.edit().remove(KEY_LAST_MOVES).apply();
+        OrganizerRuntime.undo(this, undo -> {
+            busy = false;
+            if (undo == null) {
+                Toast.makeText(this, R.string.nothing_to_undo, Toast.LENGTH_SHORT).show();
+                loadSavedStatus();
             } else {
-                prefs.edit().putString(KEY_LAST_MOVES, RunStore.serialize(undo.remaining)).apply();
-            }
-            runOnUiThread(() -> {
-                busy = false;
                 showUndoResult(undo);
-                applyControls();
-            });
+            }
+            applyControls();
+            refreshCounts();
         });
     }
 
     private void showUndoResult(OrganizerEngine.UndoResult undo) {
-        resultVisible = true;
-        if (undo.restored > 0) {
-            tvStatusTitle.setText(getResources().getQuantityString(
-                    R.plurals.status_restored_title, undo.restored, undo.restored));
-        } else {
-            tvStatusTitle.setText(R.string.status_error_restore);
-        }
-        if (undo.failed > 0) {
-            tvStatusDetail.setText(String.format(
-                    Locale.US, "Restored %d  •  Failed %d", undo.restored, undo.failed));
-        } else {
-            tvStatusDetail.setText(String.format(
-                    Locale.US, "Processed %d  •  Moved %d  •  Skipped %d",
-                    undo.restored, undo.restored, 0));
+        String title = OrganizerPrefs.getStatusTitle(this);
+        String detail = OrganizerPrefs.getStatusDetail(this);
+        if (title != null && !title.isEmpty()) {
+            tvStatusTitle.setText(title);
+            tvStatusDetail.setText(detail == null ? "" : detail);
         }
         tvCategorySummary.setVisibility(View.GONE);
         tvCategorySummary.setText("");
-
         if (!undo.errors.isEmpty()) {
-            StringBuilder details = new StringBuilder();
-            for (String error : undo.errors) {
-                details.append("! ").append(error).append('\n');
-            }
-            tvDetails.setText(details.toString().trim());
+            tvDetails.setText(android.text.TextUtils.join("\n", undo.errors));
             tvDetails.setVisibility(View.VISIBLE);
         } else {
             tvDetails.setVisibility(View.GONE);
             tvDetails.setText("");
+        }
+    }
+
+    private void refreshCounts() {
+        if (!hasStorageAccess()) {
+            tvReviewCount.setText("0");
+            tvTrashCount.setText("0");
+            return;
+        }
+        OrganizerRuntime.refreshCounts(this, counts -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            tvReviewCount.setText(String.valueOf(counts.reviewCount));
+            tvTrashCount.setText(String.valueOf(counts.trashCount));
+        });
+    }
+
+    private void syncWatcherUi() {
+        updatingWatcher = true;
+        switchWatcher.setChecked(OrganizerPrefs.isWatcherEnabled(this));
+        updatingWatcher = false;
+        updateWatcherSubtitle();
+    }
+
+    private void updateWatcherSubtitle() {
+        boolean enabled = OrganizerPrefs.isWatcherEnabled(this);
+        if (!enabled) {
+            tvWatcherSubtitle.setText(R.string.watcher_subtitle_off);
+        } else if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            tvWatcherSubtitle.setText(R.string.watcher_subtitle_no_notifications);
+        } else {
+            tvWatcherSubtitle.setText(R.string.watcher_subtitle_on);
         }
     }
 }

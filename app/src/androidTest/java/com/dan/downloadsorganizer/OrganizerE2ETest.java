@@ -45,6 +45,7 @@ public class OrganizerE2ETest {
     private File audioFixture;
     private File bookFixture;
     private File unknownFixture;
+    private File aiFixture;
     private File partialFixture;
     private ActivityScenario<MainActivity> scenario;
 
@@ -65,6 +66,7 @@ public class OrganizerE2ETest {
         audioFixture = writeFixture(prefix + "track.opus", "audio-bytes");
         bookFixture = writeFixture(prefix + "book.epub", "book-bytes");
         unknownFixture = writeFixture(prefix + "mystery.xyz", "mystery-bytes");
+        aiFixture = writeFixture(prefix + "notes.txt", "notes-bytes");
         partialFixture = writeFixture(prefix + "movie.mp4.part", "partial-bytes");
     }
 
@@ -92,6 +94,7 @@ public class OrganizerE2ETest {
         assertTrue(audioFixture.exists());
         assertTrue(bookFixture.exists());
         assertTrue(unknownFixture.exists());
+        assertTrue(aiFixture.exists());
         onView(withId(R.id.tvDetails)).check(matches(withText(containsString("Audio staging"))));
         onView(withId(R.id.tvDetails)).check(matches(withText(containsString("Useful"))));
 
@@ -103,13 +106,16 @@ public class OrganizerE2ETest {
         File movedAudio = new File(thingsDir, "Audio staging /" + audioFixture.getName());
         File movedBook = new File(thingsDir, "Books/" + bookFixture.getName());
         File movedUnknown = new File(thingsDir, "Useful/" + unknownFixture.getName());
+        File movedAi = new File(thingsDir, "Useful/Documents/" + aiFixture.getName());
         assertTrue(movedAudio.isFile());
         assertTrue(movedBook.isFile());
         assertTrue(movedUnknown.isFile());
+        assertTrue(movedAi.isFile());
         assertTrue("partial download must be skipped", partialFixture.isFile());
         assertFalse(audioFixture.exists());
         assertFalse(bookFixture.exists());
         assertFalse(unknownFixture.exists());
+        assertFalse(aiFixture.exists());
         onView(withId(R.id.tvStatusTitle)).check(matches(isDisplayed()));
         onView(withId(R.id.btnUndo)).check(matches(isEnabled()));
 
@@ -125,9 +131,11 @@ public class OrganizerE2ETest {
         assertTrue(audioFixture.isFile());
         assertTrue(bookFixture.isFile());
         assertTrue(unknownFixture.isFile());
+        assertTrue(aiFixture.isFile());
         assertFalse(movedAudio.exists());
         assertFalse(movedBook.exists());
         assertFalse(movedUnknown.exists());
+        assertFalse(movedAi.exists());
         onView(withId(R.id.btnUndo)).check(matches(not(isEnabled())));
     }
 
@@ -184,10 +192,12 @@ public class OrganizerE2ETest {
     private void waitForFilesMoved(boolean moved) {
         long deadline = SystemClock.uptimeMillis() + 10000;
         while (SystemClock.uptimeMillis() < deadline) {
-            boolean rootExists = audioFixture.exists() && bookFixture.exists() && unknownFixture.exists();
+            boolean rootExists = audioFixture.exists() && bookFixture.exists()
+                    && unknownFixture.exists() && aiFixture.exists();
             boolean destExists = new File(thingsDir, "Audio staging /" + audioFixture.getName()).exists()
                     && new File(thingsDir, "Books/" + bookFixture.getName()).exists()
-                    && new File(thingsDir, "Useful/" + unknownFixture.getName()).exists();
+                    && new File(thingsDir, "Useful/" + unknownFixture.getName()).exists()
+                    && new File(thingsDir, "Useful/Documents/" + aiFixture.getName()).exists();
             if ((moved && !rootExists && destExists) || (!moved && rootExists && !destExists)) {
                 return;
             }
